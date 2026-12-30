@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+</head>
+<body>
+    <!-- <h1>Welcome to the Home Page</h1> -->
+    {% if uploaded_file_url %}
+        <p>File uploaded successfully! "{{ filename }}"</p>
+    {% endif %}
+
+    {% if not timetables.exists %}
+        <h1>No Timetables Available</h1><hr>
+    {% endif %}
+        {% if teacher_assignments_exists %}  
+        <div class="newtimetable">
+            <h2>Create New Time Table</h2>
+            <button>Create</button>
+            <a href="/admin/">Preview Feeded Data</a>
+        </div>
+        <hr>
+        {% endif %}
+            {% if filecontext %}
+                <h3>Uploaded Files:</h3>
+                <ul>
+                    {% for filename, file_url in filecontext.items %}
+                        <li>
+                            <h4>{{ filename }}</h4>
+                            <div class="options">
+                                <a href="{{ file_url }}" target="_blank">View</a>
+                                <form method="post" action="{% url 'delete_file' filename %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" style="background-color: red; color: white;">Delete</button>
+                                </form>
+                                <!-- feed data to the database -->
+                                <form method="post" action="{% url 'feed_data' filename %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" style="background-color: green; color: white;">Feed Data</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p style="color: red;">Feeding Data will delete previous data and add the new data to the database!!!</p>
+                
+            {% else %}
+                <h3>Not Enough Data Available</h3>
+                <p style="color: red;">Upload Teacher Assessment Data to start</p>
+            {% endif %}
+                <h4>Upload New File</h4>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="file" name="myfile" required>
+                    <input type="submit" value="Upload">
+                </form>
+            {% if error_msg is not None %}
+            <p style="color: red;">{{ error_msg }}</p>
+            {% endif %}
+
+    <hr>
+
+    {% if not classList is None %}
+    <h2>Feeded Data</h2><hr>
+        
+        {% for key, value in classList.items %}
+            <h3>{{ key }}</h3>
+            <h4>Assigned Teachers :</h4>
+            {% for teacher in value %}
+                <p style="text-transform: capitalize;">
+                    {{ forloop.counter }}. <b>{{ teacher.teacher.name }}</b> : {{ teacher.subject.name }}  ({{ teacher.periods_per_week }} periods)
+                </p>
+            {% endfor %}
+            <hr>
+        {% endfor %}
+
+    {% endif %}
+
+</body>
+</html>

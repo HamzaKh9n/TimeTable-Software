@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Timetable</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fafafa;
+            padding: 25px;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        h2 {
+            margin-top: 35px;
+            color: #333;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 35px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+            text-align: center;
+            background: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #d5b8b8;
+            padding: 13px 10px;
+        }
+
+        th {
+            background: #d98787;
+            color: white;
+            font-weight: bold;
+        }
+
+        td {
+            background: #fff2b3;
+            min-width: 110px;
+        }
+
+        .period {
+            background: #d98787;
+            color: white;
+            font-weight: bold;
+        }
+
+        .subject {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .teacher {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .free {
+            color: #999;
+            font-style: italic;
+        }
+
+        .warning {
+            color: #b83d3d;
+            text-align: center;
+            font-weight: bold;
+            margin: 35px 0;
+        }
+
+        .assignments {
+            background: white;
+            padding: 15px;
+            border: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .assignments p {
+            margin: 8px 0;
+        }
+
+        @media print {
+            body {
+                padding: 5px;
+                background: white;
+            }
+
+            .table-container {
+                overflow: visible;
+            }
+
+            table {
+                min-width: 0;
+            }
+
+            h2 {
+                page-break-after: avoid;
+            }
+
+            tr {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>
+        Timetable: {{ new_timetable.academic_year }}
+        | Version: {{ new_timetable.version }}
+    </h1>
+
+    <h1>Classwise Timetable</h1>
+    {% for classnum, day_data in timetable.items %}
+
+    <h2>Class {{ classnum }}</h2>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Period</th>
+
+                    {% for day in days %}
+                    <th>{{ day }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for period in period_range %}
+
+                <tr>
+                    <td class="period">
+                        Period {{ forloop.counter }}
+                    </td>
+
+                    {% for day, period_data in day_data.items %}
+
+                    <td>
+                        {% for p, assignment in period_data.items %}
+                        {% if p == period %}
+
+                        {% if assignment %}
+                        <div class="subject">
+                            {{ assignment.subject }}
+                        </div>
+
+                        <div class="teacher">
+                            {{ assignment.teacher }}
+                        </div>
+                        {% else %}
+                        <span class="free">Free</span>
+                        {% endif %}
+
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+
+                    {% endfor %}
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+    {% endfor %}
+
+    <hr>
+
+
+    <hr>
+
+    <h1>Teacherwise Timetable</h1>
+
+    {% for teacher_id, teacher_data in teacherwise_timetable.items %}
+
+    <h2>{{ teacher_data.name }}</h2>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Period</th>
+
+                    {% for day in days %}
+                    <th>{{ day }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for period in period_range %}
+
+                <tr>
+                    <td class="period">
+                        Period {{ forloop.counter }}
+                    </td>
+
+                    {% for day, period_data in teacher_data.days.items %}
+
+                    <td>
+                        {% for p, assignment in period_data.items %}
+                        {% if p == period %}
+
+                        {% if assignment %}
+                        <div class="subject">
+                            {{ assignment.class }}
+                        </div>
+
+                        <div class="teacher">
+                            {{ assignment.subject }}
+                        </div>
+                        {% else %}
+                        <span class="free">Free</span>
+                        {% endif %}
+
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+
+                    {% endfor %}
+                </tr>
+
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% endfor %}
+
+
+    <p class="warning">
+        Verify the data and scroll down to confirm timetable creation!
+    </p>
+
+    {% for key, value in classList.items %}
+
+    <div class="assignments">
+
+        <h3>{{ key }}</h3>
+
+        <h4>Assigned Teachers:</h4>
+
+        {% for teacher in value %}
+
+        <p style="text-transform: capitalize;">
+            {{ forloop.counter }}.
+            <b>{{ teacher.teacher.name }}</b> :
+            {{ teacher.subject.name }}
+            ({{ teacher.periods_per_week }} periods)
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+    {% endfor %}
+
+</body>
+
+</html>
